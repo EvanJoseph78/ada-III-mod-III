@@ -1,0 +1,39 @@
+<section class="painel" aria-labelledby="titulo-avaliacao">
+  <h2 id="titulo-avaliacao">Registrar avaliação</h2>
+  <form [formGroup]="avaliacaoForm" (ngSubmit)="avaliar()">
+    <label>Filme
+      <select #campoFilme formControlName="filmeId" required>
+        <option [ngValue]="null" disabled>Selecione um filme</option>
+        @for (filme of filmes(); track filme.id) {
+          <option [ngValue]="filme.id">{{ filme.titulo }} ({{ filme.ano }})</option>
+        }
+      </select>
+    </label>
+    <div class="linha-campos">
+      <label>Usuário
+        <select formControlName="usuarioId" required>
+          <option [ngValue]="null" disabled>Selecione um usuário</option>
+          @for (usuario of usuarios(); track usuario.id) {
+            <option [ngValue]="usuario.id">{{ usuario.nome }}</option>
+          }
+        </select>
+      </label>
+      <label>Nota
+        <select formControlName="nota" required>
+          <option [ngValue]="null" disabled>1 a 5</option>
+          @for (nota of notas; track nota) { <option [ngValue]="nota">{{ nota }}</option> }
+        </select>
+      </label>
+    </div>
+    @if (carregandoUsuarios()) {
+      <p class="aviso" role="status">Carregando usuários…</p>
+    } @else if (erroUsuarios()) {
+      <p class="aviso" role="alert">{{ erroUsuarios() }}</p>
+      <button type="button" (click)="carregarUsuarios()">Tentar carregar usuários novamente</button>
+    } @else if (!usuarios().length) {
+      <p class="aviso">Carregue os usuários fictícios para registrar avaliações.</p>
+    }
+    <button type="submit" [disabled]="avaliacaoForm.invalid || avaliando() || carregandoUsuarios() || !!erroUsuarios()">{{ avaliando() ? 'Registrando…' : 'Registrar avaliação' }}</button>
+    <p role="status" class="mensagem">{{ statusAvaliacao() }}</p>
+  </form>
+</section>

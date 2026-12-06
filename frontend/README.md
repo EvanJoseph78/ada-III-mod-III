@@ -2,6 +2,14 @@
 
 Interface Angular para listar e cadastrar filmes e registrar avaliações.
 
+## Organização do código
+
+- `src/app/features/filmes/` contém o catálogo, o formulário de cadastro, os tipos de filme e o cliente da API.
+- `src/app/features/avaliacoes/` contém o formulário de avaliação e o cliente que carrega os usuários e envia as notas.
+- `src/app/app.ts` reúne as funcionalidades e compartilha a lista de filmes entre os componentes.
+
+## Desenvolvimento local
+
 O projeto usa Angular 21. Use Node.js 22.12 ou superior na série 22.
 
 Com PostgreSQL e o backend em execução na porta 8080, carregue os usuários

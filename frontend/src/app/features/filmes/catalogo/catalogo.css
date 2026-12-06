@@ -1,0 +1,16 @@
+.titulo-secao { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 20px; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.65rem); letter-spacing: -.045em; }
+.filmes { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.filmes li { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.filmes li div, .filmes h2 { min-width: 0; overflow-wrap: anywhere; }
+.filmes p, .vazio p { margin: 6px 0; }
+.vazio { display: grid; justify-items: start; gap: 8px; }
+.secundario { background: transparent; border-color: var(--line); color: var(--accent); }
+:host { min-width: 0; }
+.titulo-secao span, .filmes p { color: var(--muted); }
+.filmes li, .vazio {
+  border: 1px solid var(--line);
+  background: #181f2c;
+  border-radius: 14px;
+  padding: 20px;
+}

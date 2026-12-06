@@ -1,0 +1,12 @@
+<section class="painel" id="cadastro" aria-labelledby="titulo-cadastro">
+  <h2 id="titulo-cadastro">Cadastrar filme</h2>
+  <form [formGroup]="filmeForm" (ngSubmit)="cadastrar()">
+    <label>Título <input formControlName="titulo" maxlength="255" required></label>
+    <div class="linha-campos">
+      <label>Gênero <input formControlName="genero" maxlength="255" required></label>
+      <label>Ano <input formControlName="ano" type="number" min="1" step="1" required></label>
+    </div>
+    <button type="submit" [disabled]="filmeForm.invalid || cadastrando()">{{ cadastrando() ? 'Cadastrando…' : 'Cadastrar filme' }}</button>
+    <p role="status" class="mensagem">{{ statusFilme() }}</p>
+  </form>
+</section>

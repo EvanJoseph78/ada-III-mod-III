@@ -1,0 +1,32 @@
+<section id="catalogo" aria-labelledby="titulo-catalogo">
+  <div class="titulo-secao">
+    <h1 id="titulo-catalogo">Catálogo de filmes</h1>
+    <span>{{ filmes().length }} {{ filmes().length === 1 ? 'filme' : 'filmes' }}</span>
+  </div>
+
+  @if (carregando()) {
+    <p role="status">Carregando catálogo…</p>
+  } @else if (erroCarga()) {
+    <div class="vazio">
+      <p role="alert">{{ erroCarga() }}</p>
+      <button type="button" (click)="recarregar.emit()">Tentar novamente</button>
+    </div>
+  } @else if (!filmes().length) {
+    <div class="vazio">
+      <p>O catálogo está vazio.</p>
+      <a href="#cadastro">Cadastre o primeiro filme</a>
+    </div>
+  } @else {
+    <ul class="filmes">
+      @for (filme of filmes(); track filme.id) {
+        <li>
+          <div>
+            <h2>{{ filme.titulo }}</h2>
+            <p>{{ filme.genero }} · {{ filme.ano }}</p>
+          </div>
+          <button type="button" class="secundario" (click)="avaliar.emit(filme.id)">Avaliar</button>
+        </li>
+      }
+    </ul>
+  }
+</section>

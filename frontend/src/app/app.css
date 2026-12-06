@@ -1,0 +1,22 @@
+.topo {
+  min-height: 70px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 14px max(24px, calc((100vw - 1200px) / 2));
+  border-bottom: 1px solid var(--line);
+}
+.marca { color: inherit; font-size: 1.15rem; font-weight: 750; text-decoration: none; }
+.marca span { color: var(--accent); }
+nav { display: flex; gap: 22px; }
+nav a { color: var(--muted); text-decoration: none; }
+main { width: min(1200px, calc(100% - 48px)); margin: 42px auto; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 410px); gap: 28px; }
+.formularios { display: grid; align-content: start; gap: 16px; }
+
+@media (max-width: 760px) {
+  main { margin-top: 24px; }
+  .layout { grid-template-columns: 1fr; }
+}
