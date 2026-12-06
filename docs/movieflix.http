@@ -69,3 +69,55 @@ Content-Type: application/json
   "genero": "Drama",
   "ano": 1998.5
 }
+
+### Listar usuários — 200
+# Carregue backend/sql/usuarios-demonstracao.sql antes de avaliar.
+# @name listarUsuarios
+GET {{baseUrl}}/api/usuarios
+Accept: application/json
+
+### Registrar avaliação — 201
+# Execute cadastrarFilme e listarUsuarios primeiro.
+# @name registrarAvaliacao
+POST {{baseUrl}}/api/avaliacoes
+Content-Type: application/json
+
+{
+  "filmeId": {{cadastrarFilme.response.body.$.id}},
+  "usuarioId": {{listarUsuarios.response.body.$[0].id}},
+  "nota": 5
+}
+
+### Consultar avaliação registrada — 200
+GET {{baseUrl}}/api/avaliacoes/{{registrarAvaliacao.response.body.$.id}}
+Accept: application/json
+
+### Rejeitar nota fora da escala — 400
+POST {{baseUrl}}/api/avaliacoes
+Content-Type: application/json
+
+{
+  "filmeId": {{cadastrarFilme.response.body.$.id}},
+  "usuarioId": {{listarUsuarios.response.body.$[0].id}},
+  "nota": 6
+}
+
+### Rejeitar filme inexistente — 404
+POST {{baseUrl}}/api/avaliacoes
+Content-Type: application/json
+
+{
+  "filmeId": {{idInexistente}},
+  "usuarioId": {{listarUsuarios.response.body.$[0].id}},
+  "nota": 4
+}
+
+### Rejeitar usuário inexistente — 404
+POST {{baseUrl}}/api/avaliacoes
+Content-Type: application/json
+
+{
+  "filmeId": {{cadastrarFilme.response.body.$.id}},
+  "usuarioId": {{idInexistente}},
+  "nota": 4
+}
