@@ -1,0 +1,71 @@
+@baseUrl = http://localhost:8080
+@idInexistente = 999999
+
+### Saúde da aplicação — 200, status UP
+GET {{baseUrl}}/actuator/health
+Accept: application/json
+
+### Listar filmes — 200, lista vazia se o banco for novo
+GET {{baseUrl}}/api/filmes
+Accept: application/json
+
+### Cadastrar filme — 201, com ID e cabeçalho Location
+# Execute esta requisição antes da consulta por ID abaixo.
+# Cada execução bem-sucedida cria um novo filme.
+# @name cadastrarFilme
+POST {{baseUrl}}/api/filmes
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titulo": "Central do Brasil",
+  "genero": "Drama",
+  "ano": 1998
+}
+
+### Consultar o filme recém-cadastrado — 200
+GET {{baseUrl}}/api/filmes/{{cadastrarFilme.response.body.$.id}}
+Accept: application/json
+
+### Consultar ID inexistente — 404
+GET {{baseUrl}}/api/filmes/{{idInexistente}}
+Accept: application/json
+
+### Rejeitar título em branco — 400
+POST {{baseUrl}}/api/filmes
+Content-Type: application/json
+
+{
+  "titulo": " ",
+  "genero": "Drama",
+  "ano": 1998
+}
+
+### Rejeitar cadastro sem ano — 400
+POST {{baseUrl}}/api/filmes
+Content-Type: application/json
+
+{
+  "titulo": "Filme de teste",
+  "genero": "Drama"
+}
+
+### Rejeitar ano zero — 400
+POST {{baseUrl}}/api/filmes
+Content-Type: application/json
+
+{
+  "titulo": "Filme de teste",
+  "genero": "Drama",
+  "ano": 0
+}
+
+### Rejeitar ano fracionário — 400
+POST {{baseUrl}}/api/filmes
+Content-Type: application/json
+
+{
+  "titulo": "Filme de teste",
+  "genero": "Drama",
+  "ano": 1998.5
+}

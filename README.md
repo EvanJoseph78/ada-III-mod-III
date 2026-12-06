@@ -29,6 +29,32 @@ usuário padrão é `movieflix`.
 
 Execute `mvn -pl backend spring-boot:run` e consulte `http://localhost:8080/actuator/health`.
 
+## API de filmes
+
+| Método e rota | Resultado |
+| --- | --- |
+| `POST /api/filmes` | Cadastra um filme e retorna `201 Created` com o filme e o cabeçalho `Location` |
+| `GET /api/filmes` | Lista os filmes cadastrados em ordem de ID |
+| `GET /api/filmes/{id}` | Consulta um filme pelo ID e retorna `404` se ele não existir |
+
+Envie `Content-Type: application/json` no cadastro. Exemplo de corpo:
+
+```json
+{"titulo":"Central do Brasil","genero":"Drama","ano":1998}
+```
+
+O cadastro exige título e gênero de até 255 caracteres e um ano inteiro
+positivo. Requisições inválidas recebem `400 Bad Request`.
+
+### Usuários fictícios
+
+Depois de iniciar a aplicação e criar as tabelas, execute o script abaixo
+no banco de demonstração. É possível reexecutar a carga sem duplicar os usuários.
+
+```sh
+psql -h localhost -U movieflix -d movieflix -v ON_ERROR_STOP=1 -f backend/sql/usuarios-demonstracao.sql
+```
+
 ## Modelo operacional
 
 | Entidade | Campos |
