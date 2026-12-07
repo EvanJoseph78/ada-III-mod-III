@@ -26,5 +26,5 @@ requisições de `/api/` ao Spring Boot. Para outro endereço do backend,
 ajuste `proxy.conf.json` e reinicie o servidor Angular.
 
 Execute `npm.cmd run build` para gerar os arquivos estáticos em
-`dist/movieflix/browser/`. Na fase de Docker, o Nginx servirá esses arquivos
-e encaminhará as requisições da API.
+`dist/movieflix/browser/`. No Docker Compose da raiz, a imagem do Nginx
+gera e serve esses arquivos e encaminha as requisições da API.

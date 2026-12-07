@@ -18,7 +18,30 @@ controllers Spring MVC tratarão as requisições HTTP e usarão DTOs para os
 dados da API. Os serviços coordenarão as operações e os repositórios Spring
 Data JPA consultarão e gravarão os dados. A interface web ficará em `frontend/`.
 
-## Executar a aplicação completa
+## Executar a aplicação com Docker Compose
+
+Na raiz do repositório, com Docker Desktop em execução:
+
+```powershell
+docker compose up -d --build --wait
+docker compose cp backend/sql/usuarios-demonstracao.sql db:/tmp/usuarios-demonstracao.sql
+docker compose exec -T db psql -U movieflix -d movieflix -v ON_ERROR_STOP=1 -f /tmp/usuarios-demonstracao.sql
+```
+
+Abra `http://localhost:8080`. O Nginx serve o Angular e encaminha `/api/`
+e `/actuator/health` ao Spring Boot. O Compose aguarda o PostgreSQL ficar
+saudável antes de iniciar o backend, e aguarda o backend antes de iniciar
+o Nginx. Apenas o Nginx publica uma porta, por padrão no endereço local.
+
+Se a porta 8080 estiver ocupada, defina `$env:MOVIEFLIX_WEB_PORT = '8081'`
+antes de subir. O Compose usa uma senha padrão para o banco local.
+Para inicializar um volume novo com outra senha, defina
+`MOVIEFLIX_DB_PASSWORD` antes de subir.
+
+Execute `docker compose down` para parar a aplicação. O volume
+`postgres-data` preserva os dados.
+
+## Executar em desenvolvimento no Windows
 
 No Windows, deixe o Docker Desktop em execução. Com Java 21, Maven e
 Node.js 22.12 ou superior na série 22, execute na raiz:
@@ -43,6 +66,19 @@ banco. O endereço padrão é `jdbc:postgresql://localhost:5432/movieflix` e o
 usuário padrão é `movieflix`.
 
 Execute `mvn -pl backend spring-boot:run` e consulte `http://localhost:8080/actuator/health`.
+
+### Gerar a imagem do backend
+
+Na raiz do repositório, execute:
+
+```powershell
+docker build -t movieflix-backend:dev ./backend
+```
+
+O Dockerfile compila o projeto com Maven e Java 21. A imagem final executa
+o JAR com Java 21 como usuário sem privilégios. Para iniciar o contêiner,
+configure as três variáveis de banco descritas acima. Se o PostgreSQL
+estiver na mesma rede Docker, use o nome do serviço na URL JDBC.
 
 ## API de filmes e avaliações
 
