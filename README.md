@@ -2,6 +2,31 @@
 
 Aplicação para cadastro e avaliação de filmes com análise dos dados gerados.
 
+## Arquitetura
+
+```mermaid
+flowchart LR
+    Navegador["Navegador"]
+
+    subgraph Compose["Docker Compose"]
+        Nginx["Nginx<br/>Arquivos do Angular e proxy reverso"]
+        Backend["Spring Boot<br/>API de filmes e avaliações"]
+        Banco[("PostgreSQL<br/>Filmes, usuários e avaliações")]
+        Volume[("Volume postgres-data")]
+
+        Nginx -->|"/api/ e /actuator/health"| Backend
+        Backend -->|"JPA / JDBC"| Banco
+        Banco -->|"Persiste os dados"| Volume
+    end
+
+    Navegador -->|"HTTP · localhost:8080 por padrão"| Nginx
+```
+
+O diagrama mostra a aplicação em execução. Nas próximas etapas, o GitHub
+Actions fará o build, o teste e a publicação da imagem no Docker Hub.
+O fluxo analítico exportará os dados operacionais para CSVs no Data Lake,
+carregará o Data Warehouse e disponibilizará consultas no Data Mart.
+
 ## Estrutura
 
 - `backend/` contém a aplicação Spring Boot e o modelo de dados.
