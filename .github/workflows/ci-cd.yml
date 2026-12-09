@@ -1,0 +1,32 @@
+name: CI/CD MovieFlix
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Validar e construir a imagem do backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter o código
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Verificar o projeto Maven
+        run: mvn -B -ntp verify
+
+      - name: Construir a imagem Docker do backend
+        run: docker build --tag "movieflix-backend:${GITHUB_SHA}" ./backend
