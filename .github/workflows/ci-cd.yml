@@ -10,8 +10,11 @@ permissions:
 
 jobs:
   build:
-    name: Validar e construir a imagem do backend
+    name: Validar, construir e testar o backend
     runs-on: ubuntu-latest
+    env:
+      COMPOSE_PROJECT_NAME: movieflix-ci
+      MOVIEFLIX_BACKEND_IMAGE: movieflix-backend:${{ github.sha }}
     steps:
       - name: Obter o código
         uses: actions/checkout@v7
@@ -29,4 +32,20 @@ jobs:
         run: mvn -B -ntp verify
 
       - name: Construir a imagem Docker do backend
-        run: docker build --tag "movieflix-backend:${GITHUB_SHA}" ./backend
+        run: docker build --tag "$MOVIEFLIX_BACKEND_IMAGE" ./backend
+
+      - name: Testar a inicialização com PostgreSQL
+        id: smoke
+        run: |
+          docker compose up -d --no-build --wait --wait-timeout 90 backend
+          docker compose exec -T backend curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8080/actuator/health
+
+      - name: Mostrar logs do teste em caso de falha
+        if: failure() && steps.smoke.outcome == 'failure'
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --tail 100 db backend
+
+      - name: Encerrar o ambiente de teste
+        if: always()
+        run: docker compose down --volumes

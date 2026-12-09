@@ -16,6 +16,7 @@ services:
       retries: 20
 
   backend:
+    image: ${MOVIEFLIX_BACKEND_IMAGE:-movieflix-backend:dev}
     build: ./backend
     environment:
       MOVIEFLIX_DB_URL: jdbc:postgresql://db:5432/movieflix
