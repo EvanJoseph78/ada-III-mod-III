@@ -202,3 +202,21 @@ diretório. A carga aplica os três CSVs em uma transação. Ela atualiza os IDs
 que já existem, insere IDs novos e preserva registros ausentes nos CSVs.
 Uma linha inválida, um ID duplicado no mesmo arquivo ou uma referência
 inexistente faz a transação inteira falhar.
+
+## Data Mart
+
+Após carregar o Data Warehouse, crie as visões do esquema `mart` e execute
+as consultas na raiz do repositório:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\consultar-data-mart.ps1
+```
+
+O script mostra o top 10 por gênero, a nota média por faixa etária, as
+avaliações por país, o top 5 por popularidade, o gênero com maior média
+e o país com mais avaliações.
+
+A popularidade é medida pelo número de avaliações. A média por gênero
+considera cada avaliação individualmente. A faixa etária usa a idade na
+data UTC da avaliação. O ranking de países usa o país dos avaliadores e
+a quantidade de avaliações como indicador de interação.
