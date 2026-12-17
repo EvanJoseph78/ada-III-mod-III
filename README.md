@@ -185,3 +185,20 @@ de três países e 36 avaliações. Para exportar os registros existentes sem
 inserir a amostra, execute o script sem `-PopularDemonstracao`. Use
 `-Destino` para gravar os CSVs em outro diretório. O script substitui os
 três arquivos no destino escolhido.
+
+## Data Warehouse
+
+Com o PostgreSQL do Compose em execução, carregue os CSVs em `dw.movies`,
+`dw.users` e `dw.ratings`:
+
+```powershell
+docker compose up -d --wait db
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\carregar-data-warehouse.ps1
+docker compose exec -T db psql -U movieflix -d movieflix -c "SELECT (SELECT count(*) FROM dw.movies) AS filmes, (SELECT count(*) FROM dw.users) AS usuarios, (SELECT count(*) FROM dw.ratings) AS avaliacoes;"
+```
+
+O script lê `data/lake` por padrão e aceita `-Origem` para usar outro
+diretório. A carga aplica os três CSVs em uma transação. Ela atualiza os IDs
+que já existem, insere IDs novos e preserva registros ausentes nos CSVs.
+Uma linha inválida, um ID duplicado no mesmo arquivo ou uma referência
+inexistente faz a transação inteira falhar.
