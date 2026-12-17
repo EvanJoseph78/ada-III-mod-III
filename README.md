@@ -22,10 +22,11 @@ flowchart LR
     Navegador -->|"HTTP · localhost:8080 por padrão"| Nginx
 ```
 
-O diagrama mostra a aplicação em execução. Nas próximas etapas, o GitHub
-Actions fará o build, o teste e a publicação da imagem no Docker Hub.
-O fluxo analítico exportará os dados operacionais para CSVs no Data Lake,
-carregará o Data Warehouse e disponibilizará consultas no Data Mart.
+O diagrama mostra a aplicação em execução. O GitHub Actions verifica o
+backend, testa a inicialização com PostgreSQL e, após a configuração dos
+secrets, publica a imagem no Docker Hub em pushes bem-sucedidos para a
+`main`. O fluxo analítico exportará os dados operacionais para CSVs no
+Data Lake, carregará o Data Warehouse e disponibilizará consultas no Data Mart.
 
 ## Estrutura
 
@@ -104,6 +105,17 @@ O Dockerfile compila o projeto com Maven e Java 21. A imagem final executa
 o JAR com Java 21 como usuário sem privilégios. Para iniciar o contêiner,
 configure as três variáveis de banco descritas acima. Se o PostgreSQL
 estiver na mesma rede Docker, use o nome do serviço na URL JDBC.
+
+### Publicar pelo GitHub Actions
+
+Crie o repositório `movieflix-backend` na sua conta do Docker Hub e gere
+um token com permissão de escrita. No repositório GitHub, abra
+**Settings → Secrets and variables → Actions** e adicione os secrets
+`DOCKERHUB_USER` (usuário do Docker Hub) e `DOCKERHUB_TOKEN` (token).
+
+Em pushes para a `main`, após o smoke test, o workflow publica a imagem
+`<usuario>/movieflix-backend` com a tag do SHA completo do commit e a tag
+`latest`. Pull requests executam o build e o smoke test.
 
 ## API de filmes e avaliações
 

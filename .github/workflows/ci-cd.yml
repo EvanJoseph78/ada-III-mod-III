@@ -49,3 +49,21 @@ jobs:
       - name: Encerrar o ambiente de teste
         if: always()
         run: docker compose down --volumes
+
+      - name: Entrar no Docker Hub
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Publicar a imagem validada
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
+        run: |
+          image="docker.io/${DOCKERHUB_USER}/movieflix-backend"
+          docker tag "$MOVIEFLIX_BACKEND_IMAGE" "${image}:${GITHUB_SHA}"
+          docker tag "$MOVIEFLIX_BACKEND_IMAGE" "${image}:latest"
+          docker push "${image}:${GITHUB_SHA}"
+          docker push "${image}:latest"
