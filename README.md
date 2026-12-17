@@ -161,3 +161,27 @@ psql -h localhost -U movieflix -d movieflix -v ON_ERROR_STOP=1 -f backend/sql/us
 
 Cada avaliação referencia um filme e um usuário. Para agrupar por faixa etária,
 calcule a idade do usuário na data UTC da avaliação.
+
+## Data Lake
+
+[data/lake](data/lake) contém uma amostra fictícia em três arquivos CSV.
+`movies.csv` contém os filmes, `users.csv` contém os usuários e
+`ratings.csv` relaciona cada avaliação aos IDs do filme e do usuário.
+Os arquivos usam UTF-8, cabeçalhos e datas de avaliação em UTC.
+
+Para reproduzir a amostra, suba o backend e o PostgreSQL em um volume de
+demonstração. Execute na raiz do projeto:
+
+```powershell
+$env:COMPOSE_PROJECT_NAME = 'movieflix-lake-demo'
+docker compose up -d --build --wait backend
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\exportar-data-lake.ps1 -PopularDemonstracao
+docker compose down
+Remove-Item Env:COMPOSE_PROJECT_NAME
+```
+
+Em um banco vazio, a carga cria 12 filmes de seis gêneros, quatro usuários
+de três países e 36 avaliações. Para exportar os registros existentes sem
+inserir a amostra, execute o script sem `-PopularDemonstracao`. Use
+`-Destino` para gravar os CSVs em outro diretório. O script substitui os
+três arquivos no destino escolhido.
