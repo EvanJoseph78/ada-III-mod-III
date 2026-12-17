@@ -11,22 +11,33 @@ flowchart LR
     subgraph Compose["Docker Compose"]
         Nginx["Nginx<br/>Arquivos do Angular e proxy reverso"]
         Backend["Spring Boot<br/>API de filmes e avaliações"]
-        Banco[("PostgreSQL<br/>Filmes, usuários e avaliações")]
-        Volume[("Volume postgres-data")]
 
         Nginx -->|"/api/ e /actuator/health"| Backend
-        Backend -->|"JPA / JDBC"| Banco
-        Banco -->|"Persiste os dados"| Volume
+
+        subgraph Banco["PostgreSQL · volume postgres-data"]
+            Operacional[("public · Filmes, usuários e avaliações")]
+            DW[("dw · Tabelas do Data Warehouse")]
+            Mart["mart · Visões analíticas"]
+            DW --> Mart
+        end
+
+        Backend -->|"JPA / JDBC"| Operacional
     end
 
     Navegador -->|"HTTP · localhost:8080 por padrão"| Nginx
+    Operacional -->|"Exportação via psql"| Lake[("Data Lake · data/lake/*.csv")]
+    Lake -->|"Carga transacional"| DW
+    Mart --> Resultados["Consultas SQL de negócio"]
+
+    GitHub["GitHub · PR ou push na main"] --> Actions["GitHub Actions<br/>Maven, build Docker e smoke test"]
+    Actions -->|"Push na main com testes aprovados"| Hub["Docker Hub · imagem do backend"]
+    Hub -.->|"Opção de execução com a imagem publicada"| Backend
 ```
 
-O diagrama mostra a aplicação em execução. O GitHub Actions verifica o
-backend, testa a inicialização com PostgreSQL e, após a configuração dos
-secrets, publica a imagem no Docker Hub em pushes bem-sucedidos para a
-`main`. O fluxo analítico exportará os dados operacionais para CSVs no
-Data Lake, carregará o Data Warehouse e disponibilizará consultas no Data Mart.
+O backend grava nas tabelas operacionais. Os scripts exportam os CSVs,
+carregam o esquema `dw` e consultam as visões do esquema `mart` no
+mesmo PostgreSQL. No CI/CD, o smoke test sobe o backend e o PostgreSQL
+e verifica `/actuator/health` antes da publicação.
 
 ## Estrutura
 
@@ -46,7 +57,9 @@ Data JPA consultarão e gravarão os dados. A interface web ficará em `frontend
 
 ## Executar a aplicação com Docker Compose
 
-Na raiz do repositório, com Docker Desktop em execução:
+Para esta opção, use Docker Desktop em execução, Docker Compose v2
+com suporte a `--wait` e PowerShell. Execute os comandos na raiz do
+repositório:
 
 ```powershell
 docker compose up -d --build --wait
@@ -116,6 +129,24 @@ um token com permissão de escrita. No repositório GitHub, abra
 Em pushes para a `main`, após o smoke test, o workflow publica a imagem
 `<usuario>/movieflix-backend` com a tag do SHA completo do commit e a tag
 `latest`. Pull requests executam o build e o smoke test.
+
+### Executar com a imagem publicada
+
+Em uma sessão nova de PowerShell, use a tag validada abaixo e defina
+um nome de projeto único para criar um volume novo para o ensaio.
+O Compose baixa o backend publicado e constrói o Nginx com os arquivos
+do Angular. Abra `http://localhost:8080` após a inicialização.
+
+```powershell
+$env:COMPOSE_PROJECT_NAME = 'movieflix-demo-' + [guid]::NewGuid().ToString('N').Substring(0,8)
+$env:MOVIEFLIX_BACKEND_IMAGE = 'docker.io/evanjoseph77/movieflix-backend:9e242d4ab2dc2160c0be8e3ca13afef8a90092d2'
+docker compose pull backend
+docker compose build nginx
+docker compose up -d --no-build --wait
+```
+
+A publicação foi conferida com `docker pull` pela tag do commit.
+[Execução bem-sucedida no GitHub Actions](https://github.com/EvanJoseph78/ada-III-mod-III/actions/runs/49942509980) · [Tag da imagem no Docker Hub](https://hub.docker.com/r/evanjoseph77/movieflix-backend/tags?name=9e242d4ab2dc2160c0be8e3ca13afef8a90092d2)
 
 ## API de filmes e avaliações
 
@@ -220,3 +251,27 @@ A popularidade é medida pelo número de avaliações. A média por gênero
 considera cada avaliação individualmente. A faixa etária usa a idade na
 data UTC da avaliação. O ranking de países usa o país dos avaliadores e
 a quantidade de avaliações como indicador de interação.
+
+## Demonstração ponta a ponta
+
+Em um volume de demonstração novo, suba a aplicação via Compose e crie a
+carga inicial. Use a mesma sessão de PowerShell usada para subir o Compose.
+
+```powershell
+$lake = Join-Path $env:TEMP ('movieflix-demo-' + [guid]::NewGuid().ToString('N'))
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\exportar-data-lake.ps1 -PopularDemonstracao -Destino $lake
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\carregar-data-warehouse.ps1 -Origem $lake
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\consultar-data-mart.ps1
+```
+
+Acesse o Nginx e registre uma nota 5 para **Rua dos Girassóis** com
+**Naruto Uzumaki**. Atualize as consultas com a nova avaliação:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\exportar-data-lake.ps1 -Destino $lake
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\carregar-data-warehouse.ps1 -Origem $lake
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\consultar-data-mart.ps1
+```
+
+Na amostra inicial, o filme passa de três para quatro avaliações e de
+média 4,00 para 4,25. O total de avaliações do Brasil passa de 18 para 19.
